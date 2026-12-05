@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registro escolar</title>
+<meta name="theme-color" content="#006786">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Registro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root { --bg:#f3f2f2; --tx:#201e1d; --a7:#006786; --a8:#004961; --n7:#605d5d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--tx);
+    font-family: "Source Serif 4", Georgia, "Times New Roman", serif; }
+  main { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 32px 24px; text-align: center; }
+  img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+  h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+  p { margin: 0; max-width: 420px; color: var(--n7); font-size: 16px; line-height: 1.45; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; min-width: 240px;
+    padding: 0 24px; border: 0; border-radius: 4px; font: inherit; font-size: 17px; font-weight: 600;
+    cursor: pointer; text-decoration: none; }
+  .p { background: var(--a7); color: #fff; } .p:hover { background: var(--a8); }
+  .s { background: #fff; color: var(--a7); box-shadow: inset 0 0 0 1px #d7d3d3; }
+  .hide { display: none !important; }
+  .steps { text-align: left; max-width: 420px; color: var(--n7); font-size: 15px; line-height: 1.5; padding-left: 20px; margin: 0; }
+  .spin { width: 28px; height: 28px; border: 3px solid #cbeeff; border-top-color: var(--a7); border-radius: 50%;
+    animation: r 0.8s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="">
+  <h1>Registro escolar</h1>
+
+  <!-- Al abrir la app instalada: entra directo -->
+  <div id="abriendo" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <div class="spin" aria-hidden="true"></div>
+    <p>Abriendo tu registro…</p>
+  </div>
+
+  <!-- Si regresas a esta pantalla dentro de la app -->
+  <div id="volver" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <a class="btn p" id="entrar2" href="#">Abrir Registro escolar</a>
+  </div>
+
+  <!-- En el navegador: invitación a instalar -->
+  <div id="navegador" class="hide" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    <p>Instala la app para abrirla desde tu pantalla de inicio, en su propia ventana.</p>
+    <button class="btn p hide" id="instalar" type="button">Instalar app</button>
+    <ol class="steps" id="pasos">
+      <li><b>Android o computadora (Chrome):</b> menú ⋮ → <b>Instalar app</b> o <b>Agregar a la pantalla principal → Instalar</b>.</li>
+      <li><b>iPhone o iPad (Safari):</b> botón Compartir → <b>Agregar a pantalla de inicio</b>.</li>
+    </ol>
+    <a class="btn s" id="entrar" href="#">Abrir sin instalar</a>
+  </div>
+</main>
+
+<script>
+  /* Liga de tu aplicación web de Apps Script (la que termina en /exec). */
+  var APP_URL = 'https://script.google.com/a/macros/jaliscoedu.mx/s/AKfycby_wnLbcrMaJneVySqD2EwvCkyTxdXWiEBNm3ZVHCzMSq_U8UsrGCyDDAXDwaCtbH3f/exec';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (id) { ['abriendo', 'volver', 'navegador'].forEach(function (x) { $(x).classList.toggle('hide', x !== id); }); };
+  $('entrar').href = $('entrar2').href = APP_URL;
+
+  var instalada = window.matchMedia('(display-mode: standalone)').matches ||
+                  window.matchMedia('(display-mode: minimal-ui)').matches ||
+                  window.navigator.standalone === true;
+
+  function abrir() {
+    try { sessionStorage.setItem('re-abierta', '1'); } catch (e) {}
+    show('abriendo');
+    window.location.href = APP_URL;
+  }
+
+  if (instalada) {
+    var yaAbierta = false;
+    try { yaAbierta = sessionStorage.getItem('re-abierta') === '1'; } catch (e) {}
+    /* Primera vez: entra directo. Si el usuario regresa aquí, muestra el botón para no quedar en un ciclo. */
+    if (yaAbierta) show('volver'); else abrir();
+    window.addEventListener('pageshow', function (e) { if (e.persisted) show('volver'); });
+  } else {
+    show('navegador');
+  }
+
+  /* Botón "Instalar app" cuando Chrome lo permite */
+  var aviso = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); aviso = e; $('instalar').classList.remove('hide');
+  });
+  $('instalar').addEventListener('click', function () {
+    if (!aviso) return;
+    aviso.prompt();
+    aviso.userChoice.finally(function () { aviso = null; $('instalar').classList.add('hide'); });
+  });
+  window.addEventListener('appinstalled', function () {
+    $('instalar').classList.add('hide');
+    $('pasos').innerHTML = '<li>¡Listo! Busca <b>Registro</b> en tu pantalla de inicio.</li>';
+  });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>

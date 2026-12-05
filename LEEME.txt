@@ -1,0 +1,8 @@
+REGISTRO ESCOLAR - APP INSTALABLE
+
+Estos archivos van juntos en un repositorio de GitHub con GitHub Pages activado.
+No cambies los nombres de los archivos.
+
+Si algun dia cambia la liga /exec de tu app de Apps Script, abre index.html
+y cambia la linea que empieza con: var APP_URL =
+(Si solo publicas "Nueva version" en la misma implementacion, la liga no cambia.)
